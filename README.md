@@ -1,10 +1,10 @@
-[pi-cmd-btw](https://github.com/k03mad/pi-cmd-btw) · [pi-cmd-context](https://github.com/k03mad/pi-cmd-context) · **`pi-tool-todo`** · [pi-ui-edit](https://github.com/k03mad/pi-ui-edit)
+[pi-cmd-btw](https://github.com/k03mad/pi-cmd-btw) · [pi-cmd-context](https://github.com/k03mad/pi-cmd-context) · [pi-tool-background](https://github.com/k03mad/pi-tool-background) · **`pi-tool-todo`** · [pi-ui-edit](https://github.com/k03mad/pi-ui-edit)
 
 # Pi Tool Todo
 
 A live task plan for [Pi](https://pi.dev) that shows what the agent has finished, what it’s working on and what’s next.
 
-![Pi reviewing a repository with “Analyze code architecture” highlighted as the current step](./screenshot.png)
+![Pi’s task plan with “Implement the password reset endpoint” highlighted as the current step](./screenshot.png)
 
 ## Install
 
