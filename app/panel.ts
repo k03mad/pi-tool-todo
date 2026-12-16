@@ -1,5 +1,11 @@
 import type {ExtensionContext} from '@earendil-works/pi-coding-agent';
-import {mixColors, rgbColor, type TUI, truncateToWidth} from '@earendil-works/pi-tui';
+import {
+  mixColors,
+  rgbColor,
+  stripTerminalSequences,
+  type TUI,
+  truncateToWidth,
+} from '@earendil-works/pi-tui';
 
 import {lines, type Plan} from './plan.ts';
 
@@ -51,9 +57,9 @@ export default (getPlan: () => Plan): Panel => {
             const rows = lines(getPlan()).map(line => {
               const inactive = line.startsWith('✓') ? 'success' : 'muted';
               const color = line.startsWith('→') ? 'warning' : inactive;
-              const text = truncateToWidth(theme.fg(color, ` ${line}`), width, '…', true);
+              const text = truncateToWidth(` ${line}`, width, '…', true);
 
-              return theme.style(text, {bg});
+              return theme.style(stripTerminalSequences(text), {fg: color, bg});
             });
 
             return [...rows, ' '.repeat(width)];

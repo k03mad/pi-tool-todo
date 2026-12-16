@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.4]
+
+### Fixed
+
+- Long steps now keep the panel background and text color across the ellipsis.
+
 ## [0.1.3]
 
 ### Changed
