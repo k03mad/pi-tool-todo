@@ -1,13 +1,13 @@
-# Pi Tool Todo
-
-A live task plan for [Pi](https://pi.dev) that shows what the agent has finished, what it’s working on and what’s next.
-
 <p align="center">
   <a href="https://github.com/k03mad/pi-cmd-btw">btw</a> · <a href="https://github.com/k03mad/pi-cmd-context">context</a>
   │ <a href="https://github.com/k03mad/pi-tool-background">background</a> · <a href="https://github.com/k03mad/pi-tool-recall">recall</a> · <strong><code>todo</code></strong>
   │ <a href="https://github.com/k03mad/pi-ui-bell">bell</a> · <a href="https://github.com/k03mad/pi-ui-edit">edit</a> · <a href="https://github.com/k03mad/pi-ui-timer">timer</a>
   │ <a href="https://github.com/k03mad/pi-session-name">session-name</a>
 </p>
+
+# Pi Tool Todo
+
+A live task plan for [Pi](https://pi.dev) that shows what the agent has finished, what it’s working on and what’s next.
 
 ![Pi’s task plan with “Implement the password reset endpoint” highlighted as the current step](./screenshot.png)
 
