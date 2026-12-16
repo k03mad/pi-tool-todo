@@ -11,7 +11,7 @@
 
 A live task plan for [Pi](https://pi.dev) that shows what the agent has finished, what it’s working on and what’s next.
 
-![Pi’s task plan with “Implement the password reset endpoint” highlighted as the current step](./screenshot.png)
+![Pi’s task plan with “Implement the password reset endpoint” highlighted as the current step](./screenshot.svg)
 
 ## Install
 
