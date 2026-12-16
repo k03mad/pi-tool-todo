@@ -52,8 +52,7 @@ export const update = (plan: Plan, params: Static<typeof parameters>): Plan => {
   }
 
   const next = steps?.map(step => plain(step)) ?? plan.steps;
-  const active = steps ? 1 : plan.current;
-  const result = {steps: next, current: done ? next.length + 1 : (current ?? active)};
+  const result = {steps: next, current: done ? next.length + 1 : (current ?? 1)};
 
   if (
     !isPlan(result) ||

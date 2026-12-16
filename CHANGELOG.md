@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.3]
+
+### Changed
+
+- Simplified how plan updates determine the current step.
+
 ## [0.1.2]
 
 ### Changed
