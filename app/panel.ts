@@ -81,7 +81,9 @@ export default (getPlan: () => Plan): Panel => {
   };
 
   const refresh = ({mode, ui}: ExtensionContext): void => {
-    if (mode !== 'tui' || getPlan().steps.length === 0) {
+    const {current, steps} = getPlan();
+
+    if (mode !== 'tui' || current > steps.length) {
       close();
       return;
     }

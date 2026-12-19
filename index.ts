@@ -38,7 +38,7 @@ export default (pi: ExtensionAPI): void => {
     name: 'todo',
     label: 'Plan',
     description:
-      'Track a plan. Set steps to replace it, steps:[] to clear, current (1-based) to check off prior steps, or done:true to finish.',
+      'Create or replace a plan with steps. Set current (1-based) to check off prior steps, done:true to finish or cancel:true alone to discard the plan.',
     promptSnippet: 'Track progress on multi-step tasks',
     promptGuidelines: [
       "Use todo for complex work, typically 3–7 short steps in the user's language.",
@@ -54,11 +54,9 @@ export default (pi: ExtensionAPI): void => {
       panel.refresh(ctx);
 
       const next = plan.steps[plan.current - 1];
-      let summary = 'Plan completed.';
+      let summary = params.cancel ? 'Plan cancelled.' : 'Plan completed.';
 
-      if (plan.steps.length === 0) {
-        summary = 'Plan cleared.';
-      } else if (next) {
+      if (next) {
         summary = `Plan step ${plan.current}/${plan.steps.length}: ${next}`;
       }
 
@@ -70,7 +68,7 @@ export default (pi: ExtensionAPI): void => {
     renderCall(_args, theme) {
       return new Text(theme.fg('dim', 'todo'), 0, 0);
     },
-    renderResult(result, {expanded}, theme) {
+    renderResult(result, {expanded}, theme, {args}) {
       const saved = result.details?.plan;
 
       if (!isPlan(saved)) {
@@ -86,7 +84,9 @@ export default (pi: ExtensionAPI): void => {
       const summary = visible.find(line => line.startsWith('→')) ?? visible.at(-1);
       const text = expanded ? visible.join('\n') : summary;
 
-      return new Text(theme.fg('dim', text || 'Plan cleared'), 0, 0);
+      const empty = args.cancel ? 'Plan cancelled' : 'Plan cleared';
+
+      return new Text(theme.fg('dim', text || empty), 0, 0);
     },
   });
 };

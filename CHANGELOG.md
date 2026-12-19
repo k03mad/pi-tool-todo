@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0]
+
+### Changed
+
+- **Breaking:** Use `todo({cancel: true})` instead of `todo({steps: []})` to discard a plan without marking its steps complete. Existing sessions still load normally.
+
+### Fixed
+
+- The panel now disappears when you finish a plan with `done: true` and stays hidden when you resume the session. The completed steps remain in the chat history.
+
 ## [0.1.11]
 
 ### Changed

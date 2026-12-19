@@ -6,9 +6,12 @@ const maxLength = 200;
 
 export const parameters = Type.Object(
   {
-    steps: Type.Optional(Type.Array(Type.String({minLength: 1, maxLength}), {maxItems: maxSteps})),
+    steps: Type.Optional(
+      Type.Array(Type.String({minLength: 1, maxLength}), {minItems: 1, maxItems: maxSteps}),
+    ),
     current: Type.Optional(Type.Integer({minimum: 1})),
     done: Type.Optional(Type.Literal(true)),
+    cancel: Type.Optional(Type.Literal(true)),
   },
   {additionalProperties: false},
 );
@@ -43,22 +46,26 @@ export const isPlan = (value: unknown): value is Plan => {
 };
 
 export const update = (plan: Plan, params: Static<typeof parameters>): Plan => {
-  const {steps, current, done} = params;
+  const {steps, current, done, cancel} = params;
+
+  if (cancel) {
+    if (steps !== undefined || current !== undefined || done) {
+      throw new Error('Use cancel:true on its own.');
+    }
+
+    return {steps: [], current: 1};
+  }
 
   if ((!steps && current === undefined && !done) || (current !== undefined && done)) {
     throw new Error(
-      'Provide steps, current, or done:true; current and done are mutually exclusive.',
+      'Provide steps, current, done:true or cancel:true; current and done are mutually exclusive.',
     );
   }
 
   const next = steps?.map(step => plain(step)) ?? plan.steps;
   const result = {steps: next, current: done ? next.length + 1 : (current ?? 1)};
 
-  if (
-    !isPlan(result) ||
-    (next.length === 0 && !steps) ||
-    (!done && next.length > 0 && result.current > next.length)
-  ) {
+  if (!isPlan(result) || next.length === 0 || (!done && result.current > next.length)) {
     throw new Error(
       'Provide non-blank steps and a current step within the plan; use done:true to finish.',
     );
