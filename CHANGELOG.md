@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8]
+
+### Changed
+
+- The plan panel still restores on resume and branch changes, but Pi no longer sends hidden plan reminders after a restore or context compaction.
+- Planning guidance now lives only in the `todo` tool description.
+
 ## [0.1.7]
 
 ### Fixed

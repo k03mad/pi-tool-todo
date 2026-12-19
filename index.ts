@@ -6,7 +6,6 @@ import {isPlan, lines, parameters, type Plan, update} from './app/plan.ts';
 
 export default (pi: ExtensionAPI): void => {
   let plan: Plan = {steps: [], current: 1};
-  let restoreContext = false;
   const panel = createPanel(() => plan);
 
   const restore = (_event: unknown, ctx: ExtensionContext): void => {
@@ -28,53 +27,24 @@ export default (pi: ExtensionAPI): void => {
       }
     }
 
-    restoreContext = plan.steps.length > 0;
     panel.refresh(ctx);
   };
-
-  const contextMessage = (): Parameters<ExtensionAPI['sendMessage']>[0] => ({
-    customType: 'todo-plan',
-    details: {summary: false},
-    content: `Current todo plan (current is 1-based; earlier steps are complete): ${JSON.stringify(plan)}`,
-    display: false,
-  });
 
   pi.on('session_start', restore);
   pi.on('session_tree', restore);
   pi.on('session_shutdown', panel.close);
 
-  pi.on('before_agent_start', () => {
-    if (!restoreContext) {
-      return;
-    }
-
-    restoreContext = false;
-    return {message: contextMessage()};
-  });
-
-  pi.on('session_compact', () => {
-    if (plan.steps.length > 0) {
-      pi.sendMessage(contextMessage(), {triggerTurn: false});
-      restoreContext = false;
-    }
-  });
-
   pi.registerTool<typeof parameters, {plan: Plan}>({
     name: 'todo',
     label: 'Plan',
     description:
-      'Update the visible sequential task plan. Set steps to create/replace it (empty clears); current is a 1-based active step and marks earlier steps complete; done:true completes all. Without steps, update the existing plan. Use only one of current or done.',
-    promptSnippet: 'Maintain a compact visible plan for multi-step tasks.',
-    promptGuidelines: [
-      'Use todo for lengthy multi-step tasks. Write 3–7 short steps in the user’s language. Update only on stage changes. When awaiting user input, stop without advancing the plan.',
-    ],
+      "Plan complex work in the user's language, typically 3–7 short steps. Set current (1-based) to check off prior steps, done:true to finish or steps:[] to clear.",
     exposure: 'model-only',
     executionMode: 'sequential',
     parameters,
     execute(_id, params, signal, _onUpdate, ctx) {
       signal?.throwIfAborted();
       plan = update(plan, params);
-      restoreContext = false;
       panel.refresh(ctx);
 
       return Promise.resolve({content: [{type: 'text', text: 'OK'}], details: {plan}});
