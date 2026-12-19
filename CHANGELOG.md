@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.7]
+
+### Fixed
+
+- In fullscreen mode, the plan now sits above the chat without covering messages or interfering with text selection.
+
+### Changed
+
+- Shortened the planning instructions and asked the agent to pause the plan when waiting for your input.
+
 ## [0.1.6]
 
 ### Changed

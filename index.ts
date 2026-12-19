@@ -66,8 +66,7 @@ export default (pi: ExtensionAPI): void => {
       'Update the visible sequential task plan. Set steps to create/replace it (empty clears); current is a 1-based active step and marks earlier steps complete; done:true completes all. Without steps, update the existing plan. Use only one of current or done.',
     promptSnippet: 'Maintain a compact visible plan for multi-step tasks.',
     promptGuidelines: [
-      'Use todo before lengthy multi-step work: create 3–7 short steps in the user’s language. Skip planning for simple questions. Update todo only when the stage changes, not after every tool call.',
-      'Use todo with only current to advance; use done:true only after all work is complete. Keep unfinished work pending when blocked or interrupted. Revise steps if the plan changes; clear a stale unrelated plan with steps:[].',
+      'Use todo for lengthy multi-step tasks. Write 3–7 short steps in the user’s language. Update only on stage changes. When awaiting user input, stop without advancing the plan.',
     ],
     exposure: 'model-only',
     executionMode: 'sequential',
