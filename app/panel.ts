@@ -1,10 +1,15 @@
 import type {ExtensionContext} from '@earendil-works/pi-coding-agent';
 import {
+  type Component,
+  HStack,
+  isViewportTUI,
   mixColors,
   rgbColor,
+  ScrollView,
   stripTerminalSequences,
   type TUI,
   truncateToWidth,
+  VStack,
 } from '@earendil-works/pi-tui';
 
 import {lines, type Plan} from './plan.ts';
@@ -16,8 +21,55 @@ interface Panel {
   refresh: (ctx: ExtensionContext) => void;
 }
 
+const transcriptStack = (root: Component | undefined): VStack | undefined => {
+  if (!(root instanceof VStack || root instanceof HStack)) {
+    return;
+  }
+
+  const first = root.children[0];
+
+  if (root instanceof VStack && first instanceof ScrollView && first.primary) {
+    return root;
+  }
+
+  for (const child of root.children) {
+    const stack = transcriptStack(child);
+
+    if (stack) {
+      return stack;
+    }
+  }
+
+  return undefined;
+};
+
 const invalidate = (): void => {
-  // Rows are rendered from the current plan; there is no cache to clear.
+  // rows are rendered from the current plan; there is no cache to clear
+};
+
+const mount = (tui: TUI, component: Component): (() => void) => {
+  if (isViewportTUI(tui)) {
+    const stack = transcriptStack((tui as TUI & {layoutRoot?: Component}).layoutRoot);
+
+    // Pi exposes append/remove but no prepend. Keep the stack and its layout entries in sync
+    if (stack && stack['entries']?.[0]?.component === stack.children[0]) {
+      stack.children.unshift(component);
+      stack['entries'].unshift({component, visible: ({height}) => height >= 12});
+      // oxlint-disable-next-line unicorn/prefer-dom-node-remove -- Pi stack, not a DOM node
+      return () => stack.removeChild(component);
+    }
+  }
+
+  // regular mode has no fixed transcript viewport
+  const overlay = tui.showOverlay(component, {
+    anchor: 'top-left',
+    width: '100%',
+    maxHeight: 6,
+    nonCapturing: true,
+    visible: (_width, height) => height >= 12,
+  });
+
+  return () => overlay.hide();
 };
 
 export default (getPlan: () => Plan): Panel => {
@@ -39,46 +91,36 @@ export default (getPlan: () => Plan): Panel => {
       return;
     }
 
-    // A zero-height widget owns the overlay without keeping a UI prompt open.
     ui.setWidget(key, tui => {
       panel = {ui, tui};
 
-      const overlay = tui.showOverlay(
-        {
-          invalidate,
-          render(width) {
-            const {theme} = ui;
+      const unmount = mount(tui, {
+        invalidate,
+        render(width) {
+          const {theme} = ui;
 
-            const bg =
-              theme.appearance === 'dark'
-                ? mixColors(theme.colors.toolPendingBg, rgbColor(0, 0, 0), 0.2, 'srgb')
-                : 'toolPendingBg';
+          const bg =
+            theme.appearance === 'dark'
+              ? mixColors(theme.colors.toolPendingBg, rgbColor(0, 0, 0), 0.2, 'srgb')
+              : 'toolPendingBg';
 
-            const rows = lines(getPlan()).map(line => {
-              const inactive = line.startsWith('✓') ? 'success' : 'muted';
-              const color = line.startsWith('→') ? 'warning' : inactive;
-              const text = truncateToWidth(` ${line}`, width, '…', true);
+          const rows = lines(getPlan()).map(line => {
+            const inactive = line.startsWith('✓') ? 'success' : 'muted';
+            const color = line.startsWith('→') ? 'warning' : inactive;
+            const text = truncateToWidth(` ${line}`, width, '…', true);
 
-              return theme.style(stripTerminalSequences(text), {fg: color, bg});
-            });
+            return theme.style(stripTerminalSequences(text), {fg: color, bg});
+          });
 
-            return [...rows, ' '.repeat(width)];
-          },
+          return [...rows, ' '.repeat(width)];
         },
-        {
-          anchor: 'top-left',
-          width: '100%',
-          maxHeight: 6,
-          nonCapturing: true,
-          visible: (_width, height) => height >= 12,
-        },
-      );
+      });
 
       return {
         render: (): string[] => [],
         invalidate,
         dispose(): void {
-          overlay.hide();
+          unmount();
           panel = undefined;
         },
       };
