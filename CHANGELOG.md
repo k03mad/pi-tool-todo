@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.11]
+
+### Changed
+
+- Listed `todo` in Pi’s tool catalog. The agent is now instructed to update the plan after each step, finish only when all steps are complete, and pause when it needs your input.
+
 ## [0.1.10]
 
 ### Changed

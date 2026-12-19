@@ -38,7 +38,13 @@ export default (pi: ExtensionAPI): void => {
     name: 'todo',
     label: 'Plan',
     description:
-      "Plan complex work in the user's language, typically 3–7 short steps. Set current (1-based) to check off prior steps, done:true to finish or steps:[] to clear. Finish the plan before your final answer. If you need to ask the user something, ask without tool calls and wait; do not advance or finish the plan while waiting.",
+      'Track a plan. Set steps to replace it, steps:[] to clear, current (1-based) to check off prior steps, or done:true to finish.',
+    promptSnippet: 'Track progress on multi-step tasks',
+    promptGuidelines: [
+      "Use todo for complex work, typically 3–7 short steps in the user's language.",
+      'Update todo immediately after each step; never batch completions. Finish only when all steps are complete.',
+      'If you need user input, ask and wait without advancing or finishing todo.',
+    ],
     exposure: 'model-only',
     executionMode: 'sequential',
     parameters,
