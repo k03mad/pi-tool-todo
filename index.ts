@@ -38,7 +38,7 @@ export default (pi: ExtensionAPI): void => {
     name: 'todo',
     label: 'Plan',
     description:
-      "Plan complex work in the user's language, typically 3–7 short steps. Set current (1-based) to check off prior steps, done:true to finish or steps:[] to clear.",
+      "Plan complex work in the user's language, typically 3–7 short steps. Set current (1-based) to check off prior steps, done:true to finish or steps:[] to clear. Finish the plan before your final answer. If you need to ask the user something, ask without tool calls and wait; do not advance or finish the plan while waiting.",
     exposure: 'model-only',
     executionMode: 'sequential',
     parameters,
@@ -47,7 +47,19 @@ export default (pi: ExtensionAPI): void => {
       plan = update(plan, params);
       panel.refresh(ctx);
 
-      return Promise.resolve({content: [{type: 'text', text: 'OK'}], details: {plan}});
+      const next = plan.steps[plan.current - 1];
+      let summary = 'Plan completed.';
+
+      if (plan.steps.length === 0) {
+        summary = 'Plan cleared.';
+      } else if (next) {
+        summary = `Plan step ${plan.current}/${plan.steps.length}: ${next}`;
+      }
+
+      return Promise.resolve({
+        content: [{type: 'text', text: summary}],
+        details: {plan},
+      });
     },
     renderCall(_args, theme) {
       return new Text(theme.fg('dim', 'todo'), 0, 0);

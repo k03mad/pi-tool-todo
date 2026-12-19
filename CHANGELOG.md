@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10]
+
+### Changed
+
+- Clarified that the plan should be finished before the final answer, and that questions for the user should be asked without tool calls or plan updates while waiting.
+- The `todo` result now shows the current step and completion state.
+
 ## [0.1.9]
 
 ### Changed
