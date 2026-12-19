@@ -68,7 +68,7 @@ export default (pi: ExtensionAPI): void => {
     renderCall(_args, theme) {
       return new Text(theme.fg('dim', 'todo'), 0, 0);
     },
-    renderResult(result, {expanded}, theme, {args}) {
+    renderResult(result, {expanded}, theme) {
       const saved = result.details?.plan;
 
       if (!isPlan(saved)) {
@@ -84,9 +84,7 @@ export default (pi: ExtensionAPI): void => {
       const summary = visible.find(line => line.startsWith('→')) ?? visible.at(-1);
       const text = expanded ? visible.join('\n') : summary;
 
-      const empty = args.cancel ? 'Plan cancelled' : 'Plan cleared';
-
-      return new Text(theme.fg('dim', text || empty), 0, 0);
+      return new Text(theme.fg('dim', text || 'Plan cancelled'), 0, 0);
     },
   });
 };

@@ -3,8 +3,6 @@ import {
   type Component,
   HStack,
   isViewportTUI,
-  mixColors,
-  rgbColor,
   ScrollView,
   stripTerminalSequences,
   type TUI,
@@ -101,17 +99,12 @@ export default (getPlan: () => Plan): Panel => {
         render(width) {
           const {theme} = ui;
 
-          const bg =
-            theme.appearance === 'dark'
-              ? mixColors(theme.colors.toolPendingBg, rgbColor(0, 0, 0), 0.2, 'srgb')
-              : 'toolPendingBg';
-
           const rows = lines(getPlan()).map(line => {
             const inactive = line.startsWith('✓') ? 'success' : 'muted';
             const color = line.startsWith('→') ? 'warning' : inactive;
             const text = truncateToWidth(` ${line}`, width, '…', true);
 
-            return theme.style(stripTerminalSequences(text), {fg: color, bg});
+            return theme.fg(color, stripTerminalSequences(text));
           });
 
           return [...rows, ' '.repeat(width)];

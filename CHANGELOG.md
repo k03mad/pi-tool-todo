@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1]
+
+### Changed
+
+- The task plan now appears as colored text above the chat without a background panel.
+
 ## [0.2.0]
 
 ### Changed
