@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-tool-todo",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "A live, branch-aware task plan for the Pi coding agent",
   "keywords": [
     "pi-extension",

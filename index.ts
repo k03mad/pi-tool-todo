@@ -66,25 +66,25 @@ export default (pi: ExtensionAPI): void => {
       });
     },
     renderCall(_args, theme) {
-      return new Text(theme.fg('dim', 'todo'), 0, 0);
+      return new Text(theme.fg('toolTitle', theme.bold('todo')), 0, 0);
     },
-    renderResult(result, {expanded}, theme) {
+    renderResult(result, {expanded}, theme, {isError}) {
       const saved = result.details?.plan;
 
-      if (!isPlan(saved)) {
-        const error = result.content
+      if (isError || !isPlan(saved)) {
+        const output = result.content
           .filter(part => part.type === 'text')
           .map(part => part.text)
           .join('\n');
 
-        return new Text(theme.fg('dim', error), 0, 0);
+        return new Text(`\n${theme.fg(isError ? 'error' : 'toolOutput', output)}`, 0, 0);
       }
 
       const visible = lines(saved, expanded);
       const summary = visible.find(line => line.startsWith('→')) ?? visible.at(-1);
       const text = expanded ? visible.join('\n') : summary;
 
-      return new Text(theme.fg('dim', text || 'Plan cancelled'), 0, 0);
+      return new Text(`\n${theme.fg('toolOutput', text || 'Plan cancelled')}`, 0, 0);
     },
   });
 };

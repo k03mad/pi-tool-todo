@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.3]
+
+### Changed
+
+- `todo` calls now match Pi’s built-in tools, with a bold title, a blank line before the result and distinct colors for output and errors.
+
 ## [0.2.2]
 
 ### Changed
