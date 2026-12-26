@@ -190,7 +190,7 @@ test('an aborted call leaves the current plan intact', async () => {
 
 test('renders each result from its own snapshot, even after completion', async () => {
   const {tool, run} = setup();
-  const active = await run({steps: ['Read', 'Edit', 'Check'], current: 2});
+  const active = await run({steps: ['A', 'B', 'C', 'D', 'E', 'F', 'G'], current: 3});
   const done = await run({done: true});
   const {renderCall, renderResult} = tool;
   assert.ok(renderCall && renderResult);
@@ -207,13 +207,24 @@ test('renders each result from its own snapshot, even after completion', async (
       .map(row => row.trimEnd());
 
   assert.equal(renderCall({}, theme, context).render(40).join('').trim(), 'todo');
-  assert.deepEqual(render(active), ['', '→ 2. Edit']);
-  assert.deepEqual(render(active, true), ['', '✓ 1. Read', '→ 2. Edit', '○ 3. Check']);
-  assert.deepEqual(render(done), ['', '✓ 3. Check']);
+  assert.deepEqual(render(active), ['', '→ 3. C (3/7)']);
+
+  assert.deepEqual(render(active, true), [
+    '',
+    '✓ 1. A',
+    '✓ 2. B',
+    '→ 3. C',
+    '○ 4. D',
+    '○ 5. E',
+    '○ 6. F',
+    '○ 7. G',
+  ]);
+
+  assert.deepEqual(render(done), ['', '✓ 7. G']);
   assert.deepEqual(render(await run({cancel: true})), ['', 'Plan cancelled']);
 
-  const legacy = {content: active.content} as Result;
-  assert.deepEqual(render(legacy), ['', 'Plan step 2/3: Edit']);
+  const invalid = {...active, details: {plan: {...active.details.plan, current: 0}}};
+  assert.deepEqual(render(invalid), ['', 'Plan step 3/7: C']);
 
   context.isError = true;
   assert.deepEqual(render({...active, content: [{type: 'text', text: 'Failed'}]}), ['', 'Failed']);
