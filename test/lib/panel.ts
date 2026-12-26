@@ -38,7 +38,7 @@ const context = (tui: TUI): ExtensionContext => {
   } as ExtensionContext;
 };
 
-test('updates the same overlay, clips long steps and hides it on completion', t => {
+test('updates the existing overlay with clipped steps', t => {
   const terminal = {rows: 12, columns: 80, hideCursor: (): void => undefined};
   const tui = new TuiMainScreen(terminal as Terminal);
   const redraw = mock.fn();
@@ -47,24 +47,53 @@ test('updates the same overlay, clips long steps and hides it on completion', t 
   const ctx = context(tui);
   const plan = {steps: ['Read', 'Edit', 'Check'], current: 1};
   const panel = createPanel(() => plan);
-
   panel.refresh(ctx);
   redraw.mock.resetCalls();
   plan.current = 2;
+
   panel.refresh(ctx);
+
   assert.equal(redraw.mock.callCount(), 1);
   assert.equal(overlay.mock.callCount(), 1);
+
   const component = overlay.mock.calls[0]?.arguments[0];
+
   assert.ok(component);
   assert.deepEqual(component.render(10), [' ✓ 1. Read', ' → 2. Edit', ' ○ 3. Che…', '          ']);
+});
+
+test('hides the overlay below the minimum height', () => {
+  const terminal = {rows: 12, columns: 80, hideCursor: (): void => undefined};
+  const tui = new TuiMainScreen(terminal as Terminal);
+  const redraw = mock.fn();
+  tui.requestRender = redraw;
+  const ctx = context(tui);
+  const plan = {steps: ['Read', 'Edit', 'Check'], current: 1};
+  const panel = createPanel(() => plan);
+  panel.refresh(ctx);
 
   terminal.rows = 11;
-  assert.ok(!tui.hasOverlay());
-  terminal.rows = 12;
-  assert.ok(tui.hasOverlay());
 
-  plan.current = 4;
+  assert.ok(!tui.hasOverlay());
+
+  terminal.rows = 12;
+
+  assert.ok(tui.hasOverlay());
+});
+
+test('hides the panel on completion', () => {
+  const terminal = {rows: 12, columns: 80, hideCursor: (): void => undefined};
+  const tui = new TuiMainScreen(terminal as Terminal);
+  const redraw = mock.fn();
+  tui.requestRender = redraw;
+  const ctx = context(tui);
+  const plan = {steps: ['Read', 'Edit', 'Check'], current: 1};
+  const panel = createPanel(() => plan);
   panel.refresh(ctx);
+  plan.current = 4;
+
+  panel.refresh(ctx);
+
   assert.ok(!tui.hasOverlay());
 });
 
@@ -77,8 +106,11 @@ test('mounts above the fullscreen transcript and leaves it intact on close', () 
   const panel = createPanel(() => ({steps: ['Read'], current: 1}));
 
   panel.refresh(context(tui));
+
   assert.deepEqual(stack.render(10), [' → 1. Read', '          ', 'Chat      ']);
+
   panel.close();
+
   assert.deepEqual(stack.render(10), ['Chat      ']);
 });
 
@@ -92,8 +124,11 @@ test('falls back to an overlay if the fullscreen layout has no primary transcrip
   const panel = createPanel(() => ({steps: ['Read'], current: 1}));
 
   panel.refresh(context(tui));
+
   assert.ok(tui.hasOverlay());
   assert.deepEqual(stack.children, [sidebar]);
+
   panel.close();
+
   assert.ok(!tui.hasOverlay());
 });
