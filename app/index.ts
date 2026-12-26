@@ -1,8 +1,8 @@
 import type {ExtensionAPI, ExtensionContext} from '@earendil-works/pi-coding-agent';
 import {Text} from '@earendil-works/pi-tui';
 
-import createPanel from './app/panel.ts';
-import {isPlan, lines, parameters, type Plan, update} from './app/plan.ts';
+import createPanel from './lib/panel.ts';
+import {isPlan, lines, parameters, type Plan, update} from './lib/plan.ts';
 
 export default (pi: ExtensionAPI): void => {
   let plan: Plan = {steps: [], current: 1};
