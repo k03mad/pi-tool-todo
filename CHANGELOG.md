@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.5]
+
+### Changed
+
+- Collapsed `todo` results now show the title and current step on one line. Expand the result to read truncated steps in full.
+
 ## [0.2.4]
 
 ### Changed

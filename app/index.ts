@@ -1,8 +1,10 @@
-import type {ExtensionAPI, ExtensionContext} from '@earendil-works/pi-coding-agent';
-import {Text} from '@earendil-works/pi-tui';
+import type {ExtensionAPI, ExtensionContext, Theme} from '@earendil-works/pi-coding-agent';
+import {Text, TruncatedText} from '@earendil-works/pi-tui';
 
 import createPanel from './lib/panel.ts';
 import {isPlan, lines, parameters, type Plan, update} from './lib/plan.ts';
+
+const title = (theme: Theme): string => theme.fg('toolTitle', theme.bold('todo'));
 
 export default (pi: ExtensionAPI): void => {
   let plan: Plan = {steps: [], current: 1};
@@ -65,8 +67,8 @@ export default (pi: ExtensionAPI): void => {
         details: {plan},
       });
     },
-    renderCall(_args, theme) {
-      return new Text(theme.fg('toolTitle', theme.bold('todo')), 0, 0);
+    renderCall(_args, theme, {isPartial}) {
+      return new Text(isPartial ? title(theme) : '', 0, 0);
     },
     renderResult(result, {expanded}, theme, {isError}) {
       const saved = result.details?.plan;
@@ -77,14 +79,20 @@ export default (pi: ExtensionAPI): void => {
           .map(part => part.text)
           .join('\n');
 
-        return new Text(`\n${theme.fg(isError ? 'error' : 'toolOutput', output)}`, 0, 0);
+        const text = theme.fg(isError ? 'error' : 'toolOutput', output);
+
+        return new Text(`${title(theme)}\n\n${text}`, 0, 0);
       }
 
       const visible = lines(saved, expanded);
       const summary = visible.find(line => line.startsWith('→')) ?? visible.at(-1);
       const text = expanded ? visible.join('\n') : summary;
 
-      return new Text(`\n${theme.fg('toolOutput', text || 'Plan cancelled')}`, 0, 0);
+      const output = theme.fg('toolOutput', text || 'Plan cancelled');
+
+      return expanded
+        ? new Text(`${title(theme)}\n\n${output}`, 0, 0)
+        : new TruncatedText(`${title(theme)} ${output}`);
     },
   });
 };

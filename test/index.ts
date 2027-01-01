@@ -8,7 +8,12 @@ import type {
   Theme,
   ToolDefinition,
 } from '@earendil-works/pi-coding-agent';
-import {type Terminal, type TUI, TuiMainScreen} from '@earendil-works/pi-tui';
+import {
+  stripTerminalSequences,
+  type Terminal,
+  type TUI,
+  TuiMainScreen,
+} from '@earendil-works/pi-tui';
 import type {Static} from 'typebox';
 
 import todo from '../app/index.ts';
@@ -285,25 +290,37 @@ const renderer = (): {
 
   assert.ok(renderCall && renderResult);
 
-  const context = {isError: false} as Parameters<typeof renderResult>[3];
+  const context = {isError: false, isPartial: false} as Parameters<typeof renderResult>[3];
 
   const theme = {
     fg: (_color: string, text: string) => text,
     bold: (text: string) => text,
   } as Theme;
 
-  const render = (result: Result, expanded = false): string[] =>
-    renderResult(result, {expanded, isPartial: false}, theme, context)
-      .render(40)
-      .map(row => row.trimEnd());
+  const render = (result: Result, expanded = false): string[] => {
+    context.expanded = expanded;
+
+    return [
+      ...renderCall({}, theme, context).render(40),
+      ...renderResult(result, {expanded, isPartial: false}, theme, context).render(40),
+    ].map(row => stripTerminalSequences(row).trimEnd());
+  };
 
   return {render, run, context, renderCall, theme};
 };
 
-test('labels a todo call', () => {
+test('labels a pending todo call', () => {
   const {context, renderCall, theme} = renderer();
+  context.isPartial = true;
 
   assert.equal(renderCall({}, theme, context).render(40).join('').trim(), 'todo');
+});
+
+test('keeps a long step on one line when collapsed', async () => {
+  const {render, run} = renderer();
+  const active = await run({steps: ['Implement the password reset endpoint']});
+
+  assert.deepEqual(render(active), ['todo → 1. Implement the password rese...']);
 });
 
 test('renders the original snapshot after completion', async () => {
@@ -312,9 +329,10 @@ test('renders the original snapshot after completion', async () => {
 
   await run({done: true});
 
-  assert.deepEqual(render(active), ['', '→ 3. C (3/7)']);
+  assert.deepEqual(render(active), ['todo → 3. C (3/7)']);
 
   assert.deepEqual(render(active, true), [
+    'todo',
     '',
     '✓ 1. A',
     '✓ 2. B',
@@ -331,7 +349,7 @@ test('shows the final step for a completed plan', async () => {
   await run({steps: ['A', 'B', 'C', 'D', 'E', 'F', 'G'], current: 3});
   const done = await run({done: true});
 
-  assert.deepEqual(render(done), ['', '✓ 7. G']);
+  assert.deepEqual(render(done), ['todo ✓ 7. G']);
 });
 
 test('labels a cancelled plan', async () => {
@@ -339,7 +357,7 @@ test('labels a cancelled plan', async () => {
 
   await run({steps: ['Read']});
 
-  assert.deepEqual(render(await run({cancel: true})), ['', 'Plan cancelled']);
+  assert.deepEqual(render(await run({cancel: true})), ['todo Plan cancelled']);
 });
 
 test('falls back to text for an invalid snapshot', async () => {
@@ -347,7 +365,7 @@ test('falls back to text for an invalid snapshot', async () => {
   const active = await run({steps: ['A', 'B', 'C', 'D', 'E', 'F', 'G'], current: 3});
   const invalid = {...active, details: {plan: {...active.details.plan, current: 0}}};
 
-  assert.deepEqual(render(invalid), ['', 'Plan step 3/7: C']);
+  assert.deepEqual(render(invalid), ['todo', '', 'Plan step 3/7: C']);
 });
 
 test('shows the failure instead of the snapshot', async () => {
@@ -355,6 +373,7 @@ test('shows the failure instead of the snapshot', async () => {
   const active = await run({steps: ['A', 'B', 'C', 'D', 'E', 'F', 'G'], current: 3});
 
   context.isError = true;
+  const failed: Result = {...active, content: [{type: 'text', text: 'Failed'}]};
 
-  assert.deepEqual(render({...active, content: [{type: 'text', text: 'Failed'}]}), ['', 'Failed']);
+  assert.deepEqual(render(failed), ['todo', '', 'Failed']);
 });
