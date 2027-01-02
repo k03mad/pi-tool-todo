@@ -44,7 +44,7 @@ export default (pi: ExtensionAPI): void => {
     promptSnippet: 'Track progress on multi-step tasks',
     promptGuidelines: [
       "Use todo for complex work, typically 3–7 short steps in the user's language.",
-      'Update todo immediately after each step; never batch completions. Finish only when all steps are complete.',
+      'Update todo immediately after each step; never batch completions. If all work is already complete, call done:true directly without advancing current.',
       'If you need user input, ask and wait without advancing or finishing todo.',
     ],
     exposure: 'model-only',

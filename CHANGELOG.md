@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.6]
+
+### Changed
+
+- The agent is now instructed to finish the plan directly when all work is complete, without first marking the last step as active.
+
 ## [0.2.5]
 
 ### Changed
